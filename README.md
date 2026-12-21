@@ -81,8 +81,21 @@ If this passes, the setup differs from the failing build. Stop and see Troublesh
 
 ## 4. Build the two `rewrite` variants
 
-1. Clone the fix: `git clone https://github.com/dipalpat/rewrite.git`, then in it
-   `git checkout fix-gradle-platform-version-range`.
+1. Clone the fix. `<path-to-rewrite>` in the steps below means the folder this creates: a local clone of the fork
+   with the fix branch checked out.
+
+   | | |
+   |---|---|
+   | Repository | `https://github.com/dipalpat/rewrite` (a fork of `openrewrite/rewrite`) |
+   | Branch | `fix-gradle-platform-version-range` |
+   | Fix commit | `dc6df24` ("Resolve version ranges on Gradle platform BOMs before downloading their POM") |
+
+   ```
+   git clone https://github.com/dipalpat/rewrite.git
+   cd rewrite
+   git checkout fix-gradle-platform-version-range
+   pwd        # this is <path-to-rewrite>, for example ~/rewrite
+   ```
 2. In `rewrite-javascript/build.gradle.kts`, change `id("com.github.node-gradle.node") version "latest.release"` to
    `version "7.1.0"`. This is a local edit only. Do not commit it. Without it the build can't resolve that plugin.
 3. Publish the fixed build:
@@ -95,7 +108,8 @@ If this passes, the setup differs from the failing build. Stop and see Troublesh
    cd <path-to-rewrite>
    git checkout HEAD~1 -- rewrite-gradle/src/main/java/org/openrewrite/gradle/marker/GradleDependencyConfiguration.java
    ```
-   Check you are on the fix commit first (`git log -1`): `HEAD~1` must be the commit before the fix.
+   Check you are on the fix commit first: `git log -1 --oneline` must show `dc6df24`, so that `HEAD~1` is the commit
+   before the fix.
 5. Publish that build:
    ```
    ./publish-rewrite.sh <path-to-rewrite> "$PWD/m2-nofix"
