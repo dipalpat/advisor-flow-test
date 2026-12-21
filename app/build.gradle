@@ -1,0 +1,21 @@
+plugins { id 'java' }
+
+repositories {
+    // Local HTTP repo that logs every request (see serve-repo.py); serves the BOM fixtures only.
+    maven { url = uri("http://localhost:8099"); allowInsecureProtocol = true; content { includeGroup("com.example.platform"); includeGroup("com.example") } }
+    mavenCentral()
+}
+
+dependencies {
+    // A Gradle platform declared with a version range, as in the reported build.
+    // 5.0.3 matches the range and manages jsr305 3.0.2; 5.1.0 is excluded.
+    implementation platform("com.example.platform:example-bom:[5.0.0,5.1.0)")
+    implementation "com.google.code.findbugs:jsr305"
+
+    // jakarta.xml.ws-api arrives transitively, so AddJaxwsRuntime finds it through findResolvedDependency (which re-resolves
+    // each marked configuration) rather than through findRequestedDependency.
+    implementation "com.example:soap-lib:1.0"
+    // Upgraded by the recipe in rewrite.yml, which marks the configurations for re-resolution (as the Spring upgrade
+    // recipes' UpgradeDependencyVersion does).
+    implementation "org.apache.commons:commons-lang3:3.0"
+}

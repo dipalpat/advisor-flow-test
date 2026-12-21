@@ -1,0 +1,64 @@
+// Advisor's core-tools/src/main/resources/rewrite.gradle with its placeholders filled in for a local run:
+//   %EMBEDDED_ARTIFACTS_REPOSITORY% -> the local rewrite build (when -PlocalRewriteRepo is given), then ~/.m2
+//   %REPOSITORY% / %CREDENTIALS%    -> the Code Genome Project, credentials from ~/.gradle/gradle.properties
+// Added for local validation (not in Advisor's script): rewriteVersion and the tooling model version taken from
+// -PrewriteVersionOverride.
+def gp = new Properties()
+def gpFile = new File(System.getProperty("user.home"), ".gradle/gradle.properties")
+if (gpFile.exists()) { gpFile.withInputStream { gp.load(it) } }
+def localRepo = gradle.startParameter.projectProperties.get("localRewriteRepo")
+
+initscript {
+	def props = new Properties()
+	def f = new File(System.getProperty("user.home"), ".gradle/gradle.properties")
+	if (f.exists()) { f.withInputStream { props.load(it) } }
+	def local = gradle.startParameter.projectProperties.get("localRewriteRepo")
+	repositories {
+		if (local) { maven { url = uri(local) } }
+		mavenLocal()
+		maven {
+			url "https://artifacts.codegenomeproject.org/maven"
+			credentials { username = props.getProperty("codegenomeUsername"); password = props.getProperty("codegenomePassword") }
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+	dependencies { classpath(System.getProperty("gradlePlugin")) }
+}
+
+rootProject {
+	repositories {
+		if (localRepo) { maven { url = uri(localRepo) } }
+	}
+	plugins.apply(org.openrewrite.gradle.RewritePlugin)
+	dependencies {
+		def recipeArtifactCoordinatesList = project.findProperty("recipeArtifactCoordinates")?.split(',') ?: []
+		recipeArtifactCoordinatesList.each { rewrite(it) }
+	}
+	rewrite {
+		setFailOnInvalidActiveRecipes(true)
+		def activeRecipesList = project.findProperty("rewrite.activeRecipes")?.split(',') ?: []
+		activeRecipesList.each { activeRecipe(it) }
+		configFile = project.findProperty("rewrite.configFile")
+		def override = project.findProperty("rewriteVersionOverride")
+		if (override) {
+			rewriteVersion = override
+			// versions.properties pins the Gradle tooling model separately; it must move with rewrite or it builds
+			// GradleProject with a constructor that no longer exists.
+			def field = org.openrewrite.gradle.RewriteExtension.getDeclaredField("rewriteGradleModelVersion")
+			field.setAccessible(true)
+			field.set(project.extensions.getByName("rewrite"), override)
+		}
+	}
+	afterEvaluate {
+		repositories {
+			mavenLocal()
+			maven {
+				url "https://artifacts.codegenomeproject.org/maven"
+				credentials { username = gp.getProperty("codegenomeUsername"); password = gp.getProperty("codegenomePassword") }
+			}
+			mavenCentral()
+			gradlePluginPortal()
+		}
+	}
+}

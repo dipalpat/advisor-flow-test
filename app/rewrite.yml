@@ -1,0 +1,13 @@
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: repro.AdvisorLike
+displayName: A dependency upgrade followed by AddJaxwsRuntime
+description: >
+  The dependency upgrade marks the configurations for re-resolution; AddJaxwsRuntime then reads every
+  configuration's resolved dependencies, which re-resolves the platform. This is the order the Advisor chain produces.
+recipeList:
+  - org.openrewrite.gradle.UpgradeDependencyVersion:
+      groupId: org.apache.commons
+      artifactId: commons-lang3
+      newVersion: 3.12.x
+  - org.openrewrite.java.migrate.javax.AddJaxwsRuntime
