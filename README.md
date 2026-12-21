@@ -88,7 +88,7 @@ If this passes, the setup differs from the failing build. Stop and see Troublesh
    |---|---|
    | Repository | `https://github.com/dipalpat/rewrite` (a fork of `openrewrite/rewrite`) |
    | Branch | `fix-gradle-platform-version-range` |
-   | Fix commit | `dc6df24` ("Resolve version ranges on Gradle platform BOMs before downloading their POM") |
+   | Fix commit | `6efe98b` ("Resolve version ranges on Gradle platform BOMs before downloading their POM") |
 
    ```
    git clone https://github.com/dipalpat/rewrite.git
@@ -108,7 +108,7 @@ If this passes, the setup differs from the failing build. Stop and see Troublesh
    cd <path-to-rewrite>
    git checkout HEAD~1 -- rewrite-gradle/src/main/java/org/openrewrite/gradle/marker/GradleDependencyConfiguration.java
    ```
-   Check you are on the fix commit first: `git log -1 --oneline` must show `dc6df24`, so that `HEAD~1` is the commit
+   Check you are on the fix commit first: `git log -1 --oneline` must show `6efe98b`, so that `HEAD~1` is the commit
    before the fix.
 5. Publish that build:
    ```
